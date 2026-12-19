@@ -30,3 +30,10 @@ test('временная ссылка требует подписи и срок�
  assert(validSignature(a,exp,sig));assert(!validSignature(a,exp,'a'.repeat(64)));
  assert(!validSignature(a,exp,sig,exp+1));assert(!validSignature({...a,key:'../x'},exp,sig));
 });
+test('проверка и удаление нескольких файлов используют один объект хранилища',async()=>{
+ const {inspectAssets,removeAssets}=await import('../netlify/lib/storage.js');
+ const s=memory(),assets=[allocate('image/jpeg'),allocate('video/mp4')];
+ for(const a of assets)await s.set(a.key,new ArrayBuffer(12),{metadata:{type:a.type,size:12}});
+ assert.deepEqual(await inspectAssets(assets,s),assets);
+ await removeAssets(assets,s);assert.equal(s.m.size,0);
+});

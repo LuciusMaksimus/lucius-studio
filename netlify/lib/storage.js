@@ -71,3 +71,11 @@ export async function cleanupOld(s=mediaStore(),now=Date.now()){
   if(m?.metadata?.created&&now-m.metadata.created>ttl)await s.delete(item.key);
  }
 }
+
+// Array callbacks also receive an index. Keep it away from the store argument.
+export async function inspectAssets(assets,s=mediaStore()){
+ return Promise.all(assets.map(a=>inspect(a,s)));
+}
+export async function removeAssets(assets,s=mediaStore()){
+ return Promise.all(assets.map(a=>removeAsset(a,s)));
+}

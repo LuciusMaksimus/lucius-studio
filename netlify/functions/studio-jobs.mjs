@@ -1,5 +1,5 @@
 import {configured,authorized,reply} from '../lib/meta.js';
-import {storageReady,allocate,finishUpload,abortUpload,inspect,removeAsset,purgeStorage} from '../lib/storage.js';
+import {storageReady,allocate,finishUpload,abortUpload,inspectAssets,removeAssets,purgeStorage} from '../lib/storage.js';
 import {validId,store,readJob,updateJob,publicJob,terminal} from '../lib/jobs.js';
 export default async function(req,context){
  const production=!!(context?.deploy?.context==='production'&&context.deploy.published);
@@ -27,7 +27,7 @@ export default async function(req,context){
     if(['processing','publishing'].includes(r.job.status)){blocked.push(id);continue}
     // Claim the record before removing it so a worker cannot start it concurrently.
     if(!await updateJob(id,r.etag,{...r.job,status:'deleting'})){blocked.push(id);continue}
-    try{await Promise.all(r.job.assets.map(removeAsset));await store().delete(id);removed++}catch{blocked.push(id)}
+    try{await removeAssets(r.job.assets);await store().delete(id);removed++}catch{blocked.push(id)}
    }
    if(b.all===true&&!blocked.length){try{await purgeStorage()}catch{blocked.push('media')}}
    return reply({removed,blocked});
@@ -49,7 +49,7 @@ export default async function(req,context){
   if(typeof b.caption!=='string'||b.caption.length>2200||!['photo','reel','carousel','story'].includes(b.format)||!Array.isArray(b.assets))return reply({error:'Некорректная публикация'},400);
   const n=b.assets.length;
   if((b.format==='carousel'?(n<2||n>10):n!==1))return reply({error:'Проверьте количество файлов'},400);
-  const assets=await Promise.all(b.assets.map(inspect));
+  const assets=await inspectAssets(b.assets);
   if((b.format==='photo'&&assets[0].type!=='image/jpeg')||(b.format==='reel'&&!assets[0].type.startsWith('video/')))return reply({error:'Тип файла не соответствует формату'},400);
   const job={id:b.id,format:b.format,caption:b.caption,assets,due:Math.max(now,due),status:'queued',created:now,children:[]};
   const result=await store().setJSON(b.id,job,{onlyIfNew:true});

@@ -1,4 +1,4 @@
-LUCIUS STUDIO 1.4 — NETLIFY BLOBS
+LUCIUS STUDIO 1.4.1 — NETLIFY BLOBS
 
 Эта версия хранит временные медиа и очередь в Netlify Blobs. Отдельное S3/R2 не требуется.
 

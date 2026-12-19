@@ -3,7 +3,7 @@ import {downloadUrl,removeAsset} from './storage.js';
 import {graph} from './meta.js';
 const ig=()=>process.env.META_IG_USER_ID;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function cleanup(job){await Promise.allSettled(job.assets.map(removeAsset))}
+async function cleanup(job){await Promise.allSettled(job.assets.map(a=>removeAsset(a)))}
 export async function processJob(id,dependencies={}){
  const {read=readJob,update=updateJob,api=graph,urlFor=a=>downloadUrl(a,dependencies.origin),remove=removeAsset}=dependencies;
  let r=await read(id);if(!r||terminal(r.job.status)||r.job.due>Date.now())return;
@@ -48,7 +48,7 @@ export async function processJob(id,dependencies={}){
   try{
    const result=await api(ig()+'/media_publish',{creation_id:j.container},'POST');
    if(!result.id)throw Error('Нет подтверждения');
-   j.status='published';j.mediaId=result.id;j.leaseUntil=0;await save();await Promise.allSettled(j.assets.map(remove));
+   j.status='published';j.mediaId=result.id;j.leaseUntil=0;await save();await Promise.allSettled(j.assets.map(a=>remove(a)));
   }catch{
    j.status='review';j.error='Результат не подтверждён. Проверьте Instagram перед повтором';j.leaseUntil=0;await save();
   }
