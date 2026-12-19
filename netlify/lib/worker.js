@@ -5,7 +5,7 @@ const ig=()=>process.env.META_IG_USER_ID;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function cleanup(job){await Promise.allSettled(job.assets.map(removeAsset))}
 export async function processJob(id,dependencies={}){
- const {read=readJob,update=updateJob,api=graph,urlFor=downloadUrl,remove=removeAsset}=dependencies;
+ const {read=readJob,update=updateJob,api=graph,urlFor=a=>downloadUrl(a,dependencies.origin),remove=removeAsset}=dependencies;
  let r=await read(id);if(!r||terminal(r.job.status)||r.job.due>Date.now())return;
  // A lease prevents concurrent workers. An interrupted publish is never retried automatically.
  let j=r.job;
@@ -58,11 +58,11 @@ export async function processJob(id,dependencies={}){
   try{await save()}catch{}
  }
 }
-export async function runDue(){
+export async function runDue(origin){
  for await(const page of store().list({paginate:true})){
   for(const item of page.blobs){
    const r=await readJob(item.key);
-   if(r&&!terminal(r.job.status)&&r.job.due<=Date.now())await processJob(item.key);
+   if(r&&!terminal(r.job.status)&&r.job.due<=Date.now())await processJob(item.key,{origin});
   }
  }
 }

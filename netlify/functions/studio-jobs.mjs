@@ -1,5 +1,5 @@
 import {configured,authorized,reply} from '../lib/meta.js';
-import {storageReady,uploadUrl,inspect,removeAsset,purgeStorage} from '../lib/storage.js';
+import {storageReady,allocate,finishUpload,abortUpload,inspect,removeAsset,purgeStorage} from '../lib/storage.js';
 import {validId,store,readJob,updateJob,publicJob,terminal} from '../lib/jobs.js';
 export default async function(req,context){
  const production=!!(context?.deploy?.context==='production'&&context.deploy.published);
@@ -15,7 +15,9 @@ export default async function(req,context){
   const b=JSON.parse(raw);
   if(b.action!=='purge'&&(!configured()||!storageReady()))return reply({error:'Подключение Instagram ещё не настроено'},503);
   if(b.action==='check'){const {graph}=await import('../lib/meta.js');const a=await graph(process.env.META_IG_USER_ID,{fields:'id,username'});return reply({id:a.id,username:a.username})}
-  if(b.action==='upload')return reply(await uploadUrl(b.type));
+  if(b.action==='upload')return reply(allocate(b.type));
+  if(b.action==='finish-upload')return reply(await finishUpload({key:b.key,type:b.type},b.count));
+  if(b.action==='abort-upload'){await abortUpload({key:b.key,type:b.type},b.count);return reply({ok:true})}
   if(b.action==='purge'){
    if(b.all!==true&&(!Array.isArray(b.ids)||b.ids.length>200||!b.ids.every(validId)))return reply({error:'Некорректный список'},400);
    const ids=new Set(b.all===true?[]:b.ids), blocked=[];let removed=0;

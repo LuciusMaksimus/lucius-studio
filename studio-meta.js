@@ -50,11 +50,17 @@ async function queueInstagram(p,immediate,onPending){
   let blob,type;
   if(m.kind==='image'){blob=await photoBlob(m.id);type='image/jpeg'}
   else{blob=state.videos?.[m.id];type=blob?.type?.split(';')[0];if(!['video/mp4','video/quicktime'].includes(type))throw Error('Для Instagram загрузите видео MP4 или MOV')}
-  if(!blob||blob.size>100*1024*1024)throw Error('Файл недоступен или слишком большой');
-  const u=await studioRequest(key,{action:'upload',type});
-  const response=await fetch(u.url,{method:'PUT',headers:{'Content-Type':type},body:blob});
-  if(!response.ok)throw Error('Не удалось загрузить файл в хранилище');
-  assets.push({key:u.key,type});
+  if(!blob||blob.size>(type==='image/jpeg'?3000000:16*1024*1024))throw Error('Видео должно быть не больше 16 МБ');
+  const u=await studioRequest(key,{action:'upload',type}),part=2*1024*1024,count=Math.ceil(blob.size/part);
+  try{
+   for(let i=0;i<count;i++){
+    const q=new URLSearchParams({key:u.key,type,part:String(i),count:String(count)});
+    const response=await fetch('/.netlify/functions/studio-media?'+q,{method:'POST',headers:{Authorization:'Bearer '+key},body:blob.slice(i*part,(i+1)*part)});
+    if(!response.ok)throw Error('Не удалось загрузить файл в хранилище');
+   }
+   await studioRequest(key,{action:'finish-upload',key:u.key,type,count});
+   assets.push({key:u.key,type});
+  }catch(e){try{await studioRequest(key,{action:'abort-upload',key:u.key,type,count})}catch{}throw e}
  }
  const id=crypto.randomUUID();
  // Save the identifier before sending, so a lost response can be reconciled.
