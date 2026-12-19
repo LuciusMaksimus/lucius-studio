@@ -1,0 +1,56 @@
+/* Lucius Studio — интерфейс рабочего пространства */
+:root{
+ --bg:#111a20;--deep:#10191f;--panel:#19252c;--raised:#223039;
+ --line:#36434b;--muted:#a5b1b8;--text:#e9e9e5;--mist:#97a9b5;
+ --berry:#742b3e;--glow:#c66a81;--silver:#c4b8ae;
+ --serif:Georgia,'Times New Roman',serif;
+ --sans:'Segoe UI',Arial,sans-serif;
+}
+body{background:var(--bg);color:var(--text)}
+h1,.editor-title h2,.modal h2,.page-head h1{font-family:var(--serif);font-weight:400;letter-spacing:-.045em}
+h1,.page-head h1{font-size:clamp(34px,4.2vw,62px);line-height:1.04}
+.eyebrow{font-family:var(--sans);font-weight:600;letter-spacing:.13em;text-transform:uppercase;font-size:10px;color:var(--mist)}
+.topbar{background:#172229;border-bottom:1px solid var(--line);box-shadow:none}
+.brand-name{font-family:var(--serif);letter-spacing:-.035em;font-weight:400}
+.brand-by{font-family:var(--serif);font-style:italic;letter-spacing:0}
+.btn,.icon-btn,.control,.side-card,.list-box,.settings-box,.inspector,.modal,
+.pro-panel,.pro-asset,.pro-group,.pro-scroll,.pro-view,.media-tile,.settings-box,
+.day,.pro-layer,.pro-clip{border-radius:7px;box-shadow:none}
+.btn,.icon-btn,.control{border-color:var(--line)}
+.btn.primary{background:var(--berry);border-color:#9c4a60;box-shadow:none}
+.btn.primary:hover{background:#843449}
+.side-card,.list-box,.settings-box,.inspector,.pro-panel,.pro-group,.modal{background:var(--panel);border-color:var(--line)}
+.side-card,.tool-rail,.rail,.presets-bar,.pro-mode-switch button.active{background:var(--panel)}
+.tool-rail,.rail{border-radius:8px;box-shadow:none}
+.tool-rail button,.rail button{border-radius:6px}
+.rail button.active:before{display:none}
+.rail button.active,.tool-rail button.active{background:#39232d;border-color:#805062;color:#efc0cc}
+.pro-mode-switch button,.pro-mode-switch button.active{border-radius:7px}
+.pro-mode-switch button.active{background:#39232d;border-color:#965568}
+.pro-tabs button.active{background:transparent;color:var(--text);border-color:var(--glow)}
+.pro-view,.canvas-zone{background:#0d161c}
+.photo-frame{box-shadow:0 6px 20px #0004}
+.pro-compare-handle,.split-handle{box-shadow:none}
+.pro-asset,.media-tile{background:var(--deep)}
+.pro-asset img,.media-tile img,.media-tile video{border-radius:4px}
+.pro-group{background:var(--deep)}
+.pro-group summary{font-family:var(--sans)}
+.day:hover,.pro-asset:hover{border-color:#667680}
+.studio-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding:16px 28px;color:var(--muted);font-size:12px}
+.studio-footer a{text-decoration:underline;text-underline-offset:3px}
+.editor-mode .studio-footer{display:none}
+@media(min-width:1100px){
+ .shell{grid-template-columns:190px minmax(0,1fr)}
+ .rail-area{padding:24px 12px}
+ .rail,.rail:hover,.rail:focus-within{position:sticky;top:94px;width:100%;padding:5px;align-items:stretch;box-shadow:none}
+ .rail button,.rail:hover button,.rail:focus-within button{width:100%;height:39px;justify-content:flex-start;padding:0 10px;gap:10px}
+ .rail .rail-label,.rail:hover .rail-label,.rail:focus-within .rail-label{display:inline}
+ .rail .divider{width:auto;margin:5px 8px}
+}
+@media(max-width:560px){.studio-footer{padding:12px 10px}}
+.privacy-copy{max-height:60vh;overflow:auto;padding-right:10px;line-height:1.55}
+.privacy-copy section{border-top:1px solid var(--line);margin-top:16px}
+.privacy-copy h2{font-size:21px}
+.privacy-copy a{color:#e1a4b4;text-decoration:underline}
+.event.draft{border-color:#795263}
+.event.draft .event-meta{color:#e1a4b4}
